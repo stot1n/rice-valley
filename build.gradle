@@ -1,0 +1,126 @@
+plugins {
+    id 'java'
+    id 'application'
+}
+
+repositories {
+    mavenCentral()
+}
+
+java {
+    sourceCompatibility = JavaVersion.VERSION_21
+    targetCompatibility = JavaVersion.VERSION_21
+}
+
+def javafxVersion = '21.0.2'
+def log4jVersion = '2.26.1'
+
+dependencies {
+    ['base', 'graphics', 'controls'].each { module ->
+        implementation("org.openjfx:javafx-${module}:${javafxVersion}:win") {
+            transitive = false
+        }
+    }
+    implementation "org.apache.logging.log4j:log4j-api:${log4jVersion}"
+    runtimeOnly "org.apache.logging.log4j:log4j-core:${log4jVersion}"
+    testImplementation platform('org.junit:junit-bom:5.13.4')
+    testImplementation 'org.junit.jupiter:junit-jupiter'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+application {
+    mainClass = 'ru.ricevalley.Launcher'
+    applicationDefaultJvmArgs = ['--enable-native-access=ALL-UNNAMED']
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.release = 21
+}
+
+tasks.named('test') {
+    useJUnitPlatform()
+}
+
+tasks.named('javadoc') {
+    options.memberLevel = JavadocMemberLevel.PRIVATE
+    options.encoding = 'UTF-8'
+    options.docEncoding = 'UTF-8'
+    options.charSet = 'UTF-8'
+    options.locale = 'ru_RU'
+    options.windowTitle = 'Рисовая долина — JavaDoc'
+    options.addBooleanOption('Xdoclint:all,-missing', true)
+}
+
+tasks.named('jar') {
+    archiveFileName = 'rice-valley.jar'
+    inputs.files(configurations.runtimeClasspath).withPropertyName('runtimeClasspath')
+    manifest {
+        attributes 'Main-Class': application.mainClass.get(), 'Enable-Native-Access': 'ALL-UNNAMED'
+    }
+    doFirst {
+        manifest.attributes('Class-Path': configurations.runtimeClasspath.files
+            .collect { "lib/${it.name}" }.sort().join(' '))
+    }
+}
+
+tasks.register('windowsZip', Zip) {
+    group = 'distribution'
+    description = 'Packages the JAR and Windows x64 runtime libraries.'
+    dependsOn(tasks.named('jar'))
+    archiveFileName = 'Rice-Valley-Windows-x64.zip'
+    destinationDirectory = layout.buildDirectory.dir('distributions')
+    from(tasks.named('jar'))
+    from(configurations.runtimeClasspath) {
+        into 'lib'
+    }
+    from('README.md')
+}
+
+def packageInput = tasks.register('stageWindowsApp', Sync) {
+    into(layout.buildDirectory.dir('windows-app-input'))
+    from(tasks.named('jar'))
+    from(configurations.runtimeClasspath) {
+        into 'lib'
+    }
+}
+
+tasks.register('windowsApp') {
+    group = 'distribution'
+    description = 'Builds a portable Windows x64 EXE with its Java runtime.'
+    dependsOn(packageInput)
+    def output = layout.buildDirectory.dir('windows-app/RiceValley')
+    def jdk = file(System.getProperty('java.home'))
+    inputs.dir(packageInput.map { it.destinationDir })
+    inputs.file(new File(jdk, 'release'))
+    outputs.dir(output)
+    doLast {
+        def app = output.get().asFile
+        // jpackage requires a fresh destination. Gradle owns this generated directory.
+        project.delete(app)
+        providers.exec {
+            executable = new File(jdk, 'bin/jpackage.exe').absolutePath
+            args '--type', 'app-image',
+                '--name', 'RiceValley',
+                '--dest', app.parentFile.absolutePath,
+                '--input', packageInput.get().destinationDir.absolutePath,
+                '--main-jar', tasks.named('jar').get().archiveFileName.get(),
+                '--main-class', application.mainClass.get(),
+                '--add-modules', 'java.desktop,java.logging,java.management,java.naming,jdk.unsupported',
+                '--java-options', '--enable-native-access=ALL-UNNAMED',
+                '--java-options', '-Dricevalley.logDir=$APPDIR/../logs'
+        }.result.get().assertNormalExitValue()
+    }
+}
+
+tasks.register('windowsExeZip', Zip) {
+    group = 'distribution'
+    description = 'Archives the portable Windows application.'
+    dependsOn(tasks.named('windowsApp'))
+    archiveFileName = 'Rice-Valley-EXE-Windows-x64.zip'
+    destinationDirectory = layout.buildDirectory.dir('distributions')
+    into('RiceValley') {
+        from(layout.buildDirectory.dir('windows-app/RiceValley'))
+        from('README.md')
+    }
+}
