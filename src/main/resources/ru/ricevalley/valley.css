@@ -1,0 +1,57 @@
+.root {
+    -fx-font-family: "Segoe UI";
+    -fx-font-size: 14px;
+}
+.shell, .chart-shell { -fx-background-color: #f2f5ee; }
+.shell { -fx-padding: 24; }
+.label { -fx-text-fill: #22352d; }
+.title { -fx-font-size: 33px; -fx-font-weight: bold; }
+.heading { -fx-font-size: 18px; -fx-font-weight: bold; }
+.muted { -fx-text-fill: #53675d; -fx-font-size: 13px; }
+.panel {
+    -fx-padding: 14;
+    -fx-background-color: #ffffff;
+    -fx-background-radius: 13;
+    -fx-border-radius: 13;
+    -fx-border-color: #dce4d9;
+}
+.button {
+    -fx-background-color: #edf1ea;
+    -fx-background-radius: 7;
+    -fx-border-radius: 7;
+    -fx-border-color: transparent;
+    -fx-padding: 6 11;
+    -fx-text-fill: #22352d;
+    -fx-cursor: hand;
+}
+.button:hover { -fx-background-color: #dfe9df; }
+.button:focused { -fx-border-color: #537d62; }
+.button.primary { -fx-background-color: #306249; -fx-text-fill: white; }
+.button.primary:hover { -fx-background-color: #234e38; }
+.button.order:selected {
+    -fx-background-color: #d2ead7;
+    -fx-border-color: #537d62;
+    -fx-text-fill: #1f5539;
+    -fx-font-weight: bold;
+}
+.button.tile { -fx-font-size: 25px; -fx-font-weight: bold; -fx-border-width: 2; }
+.button.unclaimed, .legend-free { -fx-background-color: #eff1e6; }
+.button.owned-player, .legend-player { -fx-background-color: #d2ead7; -fx-text-fill: #1f5539; }
+.button.owned-computer, .legend-computer { -fx-background-color: #f6ded0; -fx-text-fill: #843918; }
+.button.tile:hover, .button.selected-tile { -fx-border-color: #3e7353; }
+.legend { -fx-padding: 3 7; -fx-background-radius: 5; -fx-font-size: 12px; }
+.number { -fx-font-weight: bold; }
+.notice, .notice-error { -fx-padding: 10 12; -fx-background-radius: 7; }
+.notice { -fx-background-color: #e1ebe0; }
+.notice-error { -fx-background-color: #f6e1da; -fx-text-fill: #8c271b; }
+.result-overlay { -fx-background-color: rgba(27, 48, 37, 0.53); }
+.result-card {
+    -fx-padding: 30 38;
+    -fx-min-width: 410;
+    -fx-effect: dropshadow(gaussian, rgba(20, 40, 30, 0.22), 24, 0.15, 0, 7);
+}
+.chart-plot-background { -fx-background-color: #ffffff; }
+.default-color0.chart-series-line { -fx-stroke: #276749; -fx-stroke-width: 3px; }
+.default-color1.chart-series-line { -fx-stroke: #a84c23; -fx-stroke-width: 3px; }
+.default-color0.chart-line-symbol { -fx-background-color: #276749, white; }
+.default-color1.chart-line-symbol { -fx-background-color: #a84c23, white; }
